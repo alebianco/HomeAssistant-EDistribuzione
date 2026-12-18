@@ -1,0 +1,65 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sign in to E-Distribuzione",
+        "description": "Browser sign-in is recommended: it passes the anti-bot protection without giving the password to Home Assistant. Password + OTP remains available as an alternative.",
+        "menu_options": {
+          "browser_login": "Continue in browser (recommended)",
+          "password_login": "Use password and OTP"
+        }
+      },
+      "password_login": {
+        "title": "Sign in with password and OTP",
+        "description": "Use the same credentials as the official E-Distribuzione app or website. You will then be asked for the OTP sent by this configuration.{pod_correnti}",
+        "data": {
+          "email": "Email",
+          "password": "Password"
+        }
+      },
+      "antibot": {
+        "title": "Automated access was blocked",
+        "description": "E-Distribuzione blocked the login performed directly by Home Assistant. Continue in a normal browser so the anti-bot protection can verify that session.",
+        "menu_options": {
+          "browser_login": "Continue in browser (recommended)",
+          "riprova_login": "Return to login"
+        }
+      },
+      "browser_login": {
+        "title": "Authorize E-Distribuzione in your browser",
+        "description": "1. In this browser, first sign in to the [E-Distribuzione customer portal](https://private.e-distribuzione.it/PortaleClienti/s/) and keep the session open.\n2. Open [the official authorization]({authorization_url}) in the same browser. It reuses the portal session you just opened; if asked, allow access.\n3. A blank page at the end is expected: the browser cannot open the app link `eneldist://`, and recent Chrome versions shorten the error to “Failed to launch 'eneldist:'”. Open the JavaScript console (`⌥⌘J` on macOS, `Ctrl+Shift+J` elsewhere) and click the `AuthorizationPage:1` link next to that error: it opens the page source, a short script that holds the same full link three times. Copy one of them, from `eneldist://redirect#access_token=` to the end of `token_type=Bearer`.\n4. Paste it below and submit. Pasting a whole line of that script, or the whole page source, works too.\n\nHome Assistant does not store the password.{pod_correnti}",
+        "data": {
+          "redirect_url": "Final eneldist://redirect URL"
+        }
+      },
+      "browser_token_exchange": {
+        "title": "Complete the OAuth exchange in your browser",
+        "description": "Open [the local token exchange page]({exchange_url}). The browser will submit the OAuth form to E-Distribuzione and show an XML page. Select and copy the whole page, then paste it below. Do not share this private token response.",
+        "data": {
+          "oauth_response": "OAuth XML response returned by the browser"
+        }
+      }
+    },
+    "error": {
+      "invalid_browser_redirect": "The final URL is invalid, incomplete, or belongs to another attempt. Use the link shown above and paste the whole address starting with eneldist://redirect, or the script line that contains it.",
+      "invalid_browser_token": "The OAuth response is invalid or does not contain the required tokens."
+    },
+    "abort": {
+      "browser_exchange_missing": "The OAuth exchange session is no longer available. Restart reauthentication."
+    }
+  },
+  "issues": {
+    "antibot_refresh_blocked": {
+      "title": "Access to E-Distribuzione is temporarily blocked",
+      "description": "E-Distribuzione's anti-bot protection is preventing automatic access renewal for **{entry_title}**. Data will not be updated until the block ends.\n\nThis does not necessarily mean that the password is wrong. Avoid repeated attempts, sign out of the official E-Distribuzione app and website, wait a few hours, and retry without a VPN or proxy. This issue will disappear automatically when renewal works again.",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Reauthenticate E-Distribuzione",
+            "description": "Start a new authentication for **{entry_title}**. If the anti-bot page appears again, stop trying and retry after a few hours. Select **Submit** to continue."
+          }
+        }
+      }
+    }
+  }
+}

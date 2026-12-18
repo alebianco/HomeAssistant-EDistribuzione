@@ -27,7 +27,7 @@
       },
       "browser_login": {
         "title": "Authorize E-Distribuzione in your browser",
-        "description": "First sign in to the [E-Distribuzione customer portal](https://private.e-distribuzione.it/PortaleClienti/s/) in the same browser. Then open [the official authorization]({authorization_url}). A blank final page is expected. Open Chrome DevTools Console (`⌥⌘J` on macOS), find the “Failed to launch `eneldist://redirect?...`” error, right-click its `eneldist://...` link, choose “Copy link address”, paste it below, and submit. Authentication then completes directly, without a second XML exchange. Home Assistant does not store the password.{pod_correnti}",
+        "description": "1. In this browser, first sign in to the [E-Distribuzione customer portal](https://private.e-distribuzione.it/PortaleClienti/s/) and keep the session open.\n2. Open [the official authorization]({authorization_url}) in the same browser. It reuses the portal session you just opened; if asked, allow access.\n3. A blank page at the end is expected: the browser cannot open the app link `eneldist://`, and recent Chrome versions shorten the error to “Failed to launch 'eneldist:'”. Open the JavaScript console (`⌥⌘J` on macOS, `Ctrl+Shift+J` elsewhere) and click the `AuthorizationPage:1` link next to that error: it opens the page source, a short script that holds the same full link three times. Copy one of them, from `eneldist://redirect#access_token=` to the end of `token_type=Bearer`.\n4. Paste it below and submit. Pasting a whole line of that script, or the whole page source, works too.\n\nHome Assistant does not store the password.{pod_correnti}",
         "data": {
           "redirect_url": "Final eneldist://redirect URL"
         }
@@ -41,7 +41,7 @@
       }
     },
     "error": {
-      "invalid_browser_redirect": "The final URL is invalid, incomplete, or belongs to another attempt.",
+      "invalid_browser_redirect": "The final URL is invalid, incomplete, or belongs to another attempt. Use the link shown above and paste the whole address starting with eneldist://redirect, or the script line that contains it.",
       "invalid_browser_token": "The OAuth response is invalid or does not contain the required tokens."
     },
     "abort": {
