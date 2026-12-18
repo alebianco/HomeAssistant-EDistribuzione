@@ -73,17 +73,35 @@ def assicura_dispositivo_padre(
 
 
 def collega_al_padre(
-    device_info: dict,
+    device_info,
     identificatori_padre: set[tuple[str, str]],
     id_padre: str | None,
-) -> dict:
+):
     """Aggiunge a device_info il collegamento al dispositivo padre.
 
     Usa via_device_id se disponibile (HA 2026.8+ e padre registrato),
-    altrimenti via_device. Modifica e ritorna lo stesso dizionario.
+    altrimenti via_device. Modifica e ritorna lo stesso oggetto.
     """
     if id_padre is not None:
-        device_info["via_device_id"] = id_padre
+        campo, valore = "via_device_id", id_padre
     else:
-        device_info["via_device"] = next(iter(identificatori_padre))
+        campo, valore = "via_device", next(iter(identificatori_padre))
+    # Da HA 2026.12 DeviceInfo è una dataclass: l'accesso come dizionario
+    # funziona ancora ma è deprecato (rimosso in 2027.12) e genera un
+    # avviso a ogni avvio. Prima era un TypedDict, cioè un dict normale.
+    if isinstance(device_info, dict):
+        device_info[campo] = valore
+    else:
+        setattr(device_info, campo, valore)
     return device_info
+
+
+def come_dict(device_info) -> dict:
+    """DeviceInfo come dizionario dei soli campi impostati.
+
+    Da HA 2026.12 DeviceInfo è una dataclass e va convertita con as_dict():
+    dict(device_info) o **device_info sono deprecati. Nelle versioni
+    precedenti è già un dict.
+    """
+    as_dict = getattr(device_info, "as_dict", None)
+    return as_dict() if callable(as_dict) else dict(device_info)

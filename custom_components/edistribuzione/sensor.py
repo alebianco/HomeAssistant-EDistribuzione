@@ -18,7 +18,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN, TIPO_POD_PRODUZIONE
 from .coordinator import EdistribuzioneCoordinator
-from .device_helpers import assicura_dispositivo_padre, collega_al_padre
+from .device_helpers import assicura_dispositivo_padre, collega_al_padre, come_dict
 
 
 async def async_setup_entry(
@@ -65,7 +65,7 @@ def build_entities(hass, coordinator: EdistribuzioneCoordinator) -> list[SensorE
     # Il dispositivo "account" va registrato PRIMA di quelli per POD, che lo
     # referenziano come padre: su HA 2026.8+ serve il suo ID interno, che
     # esiste solo dopo la registrazione.
-    id_padre = assicura_dispositivo_padre(hass, entry.entry_id, dict(_device_info_account(entry)))
+    id_padre = assicura_dispositivo_padre(hass, entry.entry_id, come_dict(_device_info_account(entry)))
 
     entities: list[SensorEntity] = [PodConfiguratiSensor(coordinator, entry)]
     for pod in coordinator.pods:
