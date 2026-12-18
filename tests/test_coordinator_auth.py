@@ -11,7 +11,12 @@ from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.update_coordinator import UpdateFailed
 
 from custom_components.edistribuzione.api import ApiError
-from custom_components.edistribuzione.auth import AuthError, BloccoAntibot, InvalidRefreshToken
+from custom_components.edistribuzione.auth import (
+    AuthError,
+    BloccoAntibot,
+    InvalidRefreshToken,
+    RinnovoBloccato,
+)
 from custom_components.edistribuzione.const import (
     CONF_ACCESS_TOKEN,
     CONF_INSTANCE_URL,
@@ -28,6 +33,20 @@ async def test_refresh_token_revocato_richiede_reauth(make_edist_coordinator):
 
     with pytest.raises(ConfigEntryAuthFailed, match="riautenticazione necessaria"):
         await coordinator._async_ensure_token()
+
+
+async def test_rinnovo_bloccato_richiede_reauth(hass, make_edist_coordinator):
+    coordinator = make_edist_coordinator()
+    coordinator._auth.async_refresh_access_token = AsyncMock(
+        side_effect=RinnovoBloccato("app_blocked")
+    )
+
+    with patch.object(
+        coordinator.entry, "async_start_reauth_if_available"
+    ) as start_reauth:
+        await coordinator.async_refresh()
+
+    start_reauth.assert_called_once_with(hass)
 
 
 async def test_refresh_periodico_avvia_davvero_il_flow_reauth(

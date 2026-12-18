@@ -551,6 +551,21 @@ async def test_invalid_grant_del_refresh_token_solleva_eccezione_dedicata():
         await client.async_refresh_access_token("revocato")
 
 
+async def test_app_blocked_del_token_endpoint_richiede_un_nuovo_login():
+    # Risposta reale del portale dal 18/12/2026 (issue #7).
+    client = auth.AuthClient(
+        _SessioneTokenFinta(
+            400,
+            '{"error":"app_blocked","error_description":"this app is blocked by Transaction Security"}',
+        )
+    )
+
+    with pytest.raises(auth.RinnovoBloccato) as exc_info:
+        await client.async_refresh_access_token("bloccato")
+    # Sottoclasse di InvalidRefreshToken: il coordinator avvia il reauth.
+    assert isinstance(exc_info.value, auth.InvalidRefreshToken)
+
+
 async def test_errore_temporaneo_del_token_endpoint_resta_auth_error_generico():
     client = auth.AuthClient(_SessioneTokenFinta(503, "servizio non disponibile"))
 

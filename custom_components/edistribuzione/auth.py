@@ -219,6 +219,16 @@ class InvalidRefreshToken(AuthError):
     """Il refresh token è scaduto o revocato e richiede un nuovo login."""
 
 
+class RinnovoBloccato(InvalidRefreshToken):
+    """Il portale rifiuta il rinnovo con "app_blocked" (Transaction Security).
+
+    Osservato da dicembre 2026 anche con un refresh token appena emesso: non
+    è un errore temporaneo, quindi va trattato come un refresh token non più
+    valido, così Home Assistant chiede un nuovo login invece di fallire in
+    silenzio a ogni aggiornamento.
+    """
+
+
 class InvalidBrowserRedirect(AuthError):
     """L'URL finale del login nel browser non è valido per questo flusso."""
 
@@ -1033,6 +1043,14 @@ class AuthClient:
                     errore_oauth = json.loads(text).get("error")
                 except (json.JSONDecodeError, AttributeError):
                     errore_oauth = None
+                if errore_oauth == "app_blocked":
+                    _LOGGER.warning(
+                        "E-Distribuzione ha rifiutato il rinnovo dell'accesso "
+                        "(app_blocked, Transaction Security): serve un nuovo login"
+                    )
+                    raise RinnovoBloccato(
+                        "E-Distribuzione blocca il rinnovo dell'accesso (app_blocked)"
+                    )
                 if errore_oauth == "invalid_grant":
                     raise InvalidRefreshToken(
                         "Il refresh token E-Distribuzione è scaduto o è stato revocato"
