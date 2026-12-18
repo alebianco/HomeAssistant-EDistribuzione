@@ -56,7 +56,7 @@
       }
     },
     "error": {
-      "invalid_auth": "Email o password non valide",
+      "invalid_auth": "E-Distribuzione ha rifiutato l'accesso. Da dicembre 2026 il portale rifiuta ogni accesso con email e password inviato da Home Assistant, anche con credenziali corrette (la stessa pagina di login mostra “Errore Tecnico” anche nel browser): usa “Continua nel browser”.",
       "cannot_connect": "Impossibile contattare E-Distribuzione",
       "invalid_browser_redirect": "L'URL finale non è valido, è incompleto oppure appartiene a un altro tentativo. Usa il link mostrato sopra e incolla l'intero indirizzo che inizia con eneldist://redirect, oppure la riga di script che lo contiene.",
       "invalid_browser_token": "La risposta OAuth non è valida oppure non contiene access_token e refresh_token.",
